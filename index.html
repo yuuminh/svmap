@@ -113,7 +113,7 @@ textarea{white-space:pre;overflow:auto;font:inherit;color:var(--ink);background:
 var REL={enemy:"Enemy",sub:"Sub enemy",union:"Union",subu:"Sub union",farm:"SV farm",friend:"Friends"};
 var CL=["B","K","T","L","E","A"];
 var CN={B:"Bartz",K:"Kain",T:"Teon",L:"Leona",E:"Erica",A:"Aria"};
-var API="DAN_URL_WEB_APP_VAO_DAY",CLIENT_ID="DAN_CLIENT_ID_VAO_DAY.apps.googleusercontent.com";
+var API="https://yuuminh.github.io/svmap/",CLIENT_ID="1049958052644-pgo34ot0bc6nlf8ncphcss0ne7ivglia.apps.googleusercontent.com";
 var S=[],G=[],H=[],off={},hit="",sel="",T={},USER="",TOKEN=sessionStorage.getItem("tk")||"";
 function rows(v){return v.split("\n").map(function(l){return l.split("|").map(function(c){return c.trim()})}).filter(function(r){return r.join("")})}
 function tb(h,rs){return'<div class="grid-s" style="margin-top:10px"><table class="pt"><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr>"+rs.map(function(r,i){var c=[i+1].concat(r);while(c.length<h.length)c.push("");return"<tr>"+c.slice(0,h.length).map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>"}
