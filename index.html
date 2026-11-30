@@ -74,6 +74,7 @@ textarea{white-space:pre;overflow:auto;font:inherit;color:var(--ink);background:
 </style>
 </head>
 <body>
+<p id="st" class="sub" style="padding:8px 16px;margin:0"></p>
 <div id="login" class="wrap" hidden><h1>Bản đồ server</h1><p class="sub" id="lm"></p><div class="bar"><p style="margin-top:0">Đăng nhập bằng tài khoản Google đã được cấp quyền.</p><div id="gbtn"></div></div></div>
 <div class="wrap" id="app" hidden>
 <h1>Bản đồ server theo cụm</h1>
@@ -127,8 +128,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function save(){}
 var RK={"Enemy":"enemy","Sub enemy":"sub","Union":"union","Sub union":"subu","SV farm":"farm","Friends":"friend"};
 function busy(b){document.body.style.cursor=b?"progress":""}
-function fail(e){if(e&&e.auth){TOKEN="";sessionStorage.removeItem("tk");showLogin("Phiên đăng nhập hết hạn, hãy đăng nhập lại.")}else say("Lỗi: "+(e&&e.message||e))}
-function api(a,p){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:a,payload:p||{}})}).then(function(r){return r.json()}).then(function(j){if(j.error==="auth")throw{auth:1};if(j.error)throw new Error(j.error);return j})}
+function fail(e){$("st").textContent="";if(e&&e.auth){TOKEN="";sessionStorage.removeItem("tk");showLogin("Phiên đăng nhập hết hạn, hãy đăng nhập lại.")}else{var m="Lỗi: "+(e&&e.message||e);if($("app").hidden)showLogin(m);else say(m)}}
+function api(a,p){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:a,payload:p||{}})}).then(function(r){return r.text()},function(){throw new Error("Không kết nối được Apps Script. Kiểm tra URL /exec và Deploy (Execute as: Me, Access: Anyone).")}).then(function(t){try{return JSON.parse(t)}catch(x){throw new Error("Apps Script không trả về JSON, thường do chưa Deploy bản mới hoặc chưa cấp quyền. Nội dung nhận được: "+t.replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,160))}}).then(function(j){if(j.error==="auth")throw{auth:1};if(j.error)throw new Error(j.error);return j})}
 function onCred(r){TOKEN=r.credential;sessionStorage.setItem("tk",TOKEN);boot()}
 function showLogin(m){$("app").hidden=true;$("login").hidden=false;$("lm").textContent=m||"";if(window.google&&google.accounts){google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred});google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large"})}else setTimeout(function(){showLogin(m)},400)}
 function build(d){
@@ -140,7 +141,7 @@ function build(d){
  G=d.union.map(function(r){return[r[0],r[1],r[2],r[3],RK[r[4]]||"union"]});
  H=d.hist.map(function(r){return{name:r[2],nn:r[4],fc:r[3].charAt(0),fs:r[3].slice(1),tc:r[5].charAt(0),ts:r[5].slice(1),t:r[0],u:r[1]}});
 }
-function boot(){if(!TOKEN)return showLogin();busy(1);api("load").then(function(d){USER=d.user;build(d);$("login").hidden=true;$("app").hidden=false;$("who").textContent=USER;render();say("",1)}).catch(fail).then(function(){busy(0)})}
+function boot(){if(!TOKEN)return showLogin();busy(1);$("st").textContent="Đang tải dữ liệu…";api("load").then(function(d){USER=d.user;build(d);$("login").hidden=true;$("app").hidden=false;$("who").textContent=USER;$("st").textContent="";render();say("",1)}).catch(fail).then(function(){busy(0)})}
 function say(t,ok){var m=$("msg");m.className=ok?"ok":"err";m.textContent=t}
 function render(){
  var h="<tr><th></th>"+CL.map(function(c){return"<th>"+CN[c]+"<small>"+c+"</small></th>"}).join("")+"</tr>";
