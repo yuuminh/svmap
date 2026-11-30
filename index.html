@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bản đồ server</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1c1b19;--mute:#76736b;--line:#dcd8cf;
+--enemy:#e06a6a;--enemy-t:#fff;--sub:#f4c9c9;--sub-t:#5b2323;--union:#4f8fd6;--union-t:#fff;--subu:#cfe1f3;--subu-t:#1f3d5e;--farm:#f7e6b4;--farm-t:#5a4510;--friend:#a9cf9c;--friend-t:#1f4217;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--panel:#202226;--ink:#ecebe6;--mute:#9a978f;--line:#34363b;--sub:#6e3a3a;--sub-t:#ffd9d9;--subu:#2c4560;--subu-t:#d4e5f7;--farm:#5d4d1f;--farm-t:#f7e6b4;--friend:#3c6133;--friend-t:#dff0d8}}
+:root[data-theme="dark"]{--bg:#17181b;--panel:#202226;--ink:#ecebe6;--mute:#9a978f;--line:#34363b;--sub:#6e3a3a;--sub-t:#ffd9d9;--subu:#2c4560;--subu-t:#d4e5f7;--farm:#5d4d1f;--farm-t:#f7e6b4;--friend:#3c6133;--friend-t:#dff0d8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mute);margin:0 0 14px}
+.bar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+input:focus,button:focus-visible{outline:2px solid var(--union);outline-offset:1px}
+#cmd{flex:1 1 260px;font-size:16px}#q{flex:0 1 180px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 13px}
+button.go{background:var(--union);border-color:var(--union);color:#fff;font-weight:600}
+#msg{min-height:20px;margin-top:8px;font-size:14px}.ok{color:#2e8b57}.err{color:#d34}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.lg{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);font-size:13px;cursor:pointer;background:var(--panel)}
+.lg.off{opacity:.35}.dot{width:11px;height:11px;border-radius:3px}
+.grid-s{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{padding:9px 6px;font-weight:600;text-align:center;border-bottom:1px solid var(--line)}
+th small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+td{vertical-align:top;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:4px;width:15%;height:46px}
+td.n{width:34px;text-align:center;color:var(--mute);border-left:0;padding-top:12px}
+.chip{display:block;border-radius:6px;padding:4px 8px;margin:2px 0;font-weight:600;font-size:13.5px;cursor:pointer;word-break:break-word}
+.chip i{display:block;font-style:normal;font-weight:400;font-size:11.5px;opacity:.85}
+.chip.hit{outline:3px solid var(--ink);box-shadow:0 0 0 6px rgba(255,200,0,.6);position:relative}
+.chip.dim{background:#e7e5df;color:#a9a69d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.dim{background:#2a2c31;color:#6b6962}}
+:root[data-theme="dark"] .chip.dim{background:#2a2c31;color:#6b6962}
+.r-enemy{background:var(--enemy);color:var(--enemy-t)}.r-sub{background:var(--sub);color:var(--sub-t)}
+.r-union{background:var(--union);color:var(--union-t)}.r-subu{background:var(--subu);color:var(--subu-t)}
+.r-farm{background:var(--farm);color:var(--farm-t)}.r-friend{background:var(--friend);color:var(--friend-t)}
+.cell{cursor:pointer;position:relative}
+.chip{position:relative}
+.chip:has(.mk){padding-right:30px}
+.mk{position:absolute;top:3px;right:6px;display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:1.25;color:inherit;opacity:.75;pointer-events:none}
+.mk b{font-weight:600;padding:0 2px;min-width:16px;text-align:center}
+.mk b+b{border-top:1px solid currentColor}
+.hitcell{outline:3px solid var(--ink);outline-offset:-3px;background:rgba(255,200,0,.22)}
+.tm{font-size:12px;font-weight:600;margin:3px 2px}
+.lab{flex:1 1 240px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+textarea{white-space:pre;overflow:auto;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.pt{min-width:0;font-size:12.5px;line-height:1.3}
+.pt th,.pt td{width:auto;height:auto;padding:3px 7px;text-align:left;border-left:0;white-space:nowrap}
+.pt th{position:sticky;top:0;background:var(--panel)}
+.pt th:first-child,.pt td:first-child{width:1%;padding:3px 3px 3px 6px;text-align:center;color:var(--mute)}
+#pv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:start}
+#pv .grid-s{max-height:360px;overflow:auto}
+@media(max-width:760px){#pv{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.hist{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.hist li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.hist li:first-child{border-top:0}
+.t{color:var(--mute);font-size:12px}
+.arrow{color:var(--mute)}
+.gl{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:7px;margin-bottom:5px;font-weight:600;font-size:14px}
+.gl span:last-child{font-weight:400}
+.stat{display:flex;gap:6px;flex-wrap:wrap}
+.stat b{font-weight:600}
+</style>
+</head>
+<body>
+<div id="login" class="wrap" hidden><h1>Bản đồ server</h1><p class="sub" id="lm"></p><div class="bar"><p style="margin-top:0">Đăng nhập bằng tài khoản Google đã được cấp quyền.</p><div id="gbtn"></div></div></div>
+<div class="wrap" id="app" hidden>
+<h1>Bản đồ server theo cụm</h1>
+<p class="sub">Đăng nhập: <b id="who"></b> · <a href="#" id="rl">Tải lại dữ liệu</a> · <a href="#" id="lo">Đăng xuất</a></p>
+
+<div class="bar">
+<div class="row">
+<input id="cmd" placeholder="Gõ lệnh, ví dụ: ErioN > k5" autocomplete="off" aria-label="Lệnh chuyển server">
+<button class="go" id="go">Chuyển</button>
+<button id="undo">Hoàn tác</button>
+<input id="q" placeholder="Tìm server, bang, acc…" aria-label="Tìm server">
+</div>
+<div id="msg"></div>
+<div class="legend" id="legend"></div>
+</div>
+
+<div class="grid-s"><table id="tbl"></table></div>
+
+<div class="card" id="ed" hidden style="margin-top:12px">
+<h2 id="edt"></h2>
+<div id="pv"></div>
+<p class="t" style="margin:10px 0 8px">Mỗi dòng một mục, thứ hạng tính theo thứ tự dòng. Acc: <b>tên | union | bang</b>. Bang: <b>tên | level | quân chủ | thành viên | exp</b>.</p>
+<div class="row" style="align-items:flex-start">
+<label class="lab"><span>Top acc <span id="ca" class="t"></span></span><textarea id="ta" rows="10" placeholder="Tên acc | Union | Bang"></textarea></label>
+<label class="lab"><span>Top bang <span id="cg" class="t"></span></span><textarea id="tg" rows="10" placeholder="Bang | Level | Quân chủ | TV | Exp"></textarea></label>
+</div>
+<div class="row" style="margin-top:8px"><button class="go" id="sv">Lưu</button><button id="cl">Đóng</button></div>
+</div>
+
+<div class="cols">
+<div class="card"><h2>Lịch sử chuyển</h2><ul class="hist" id="hist"></ul></div>
+<div class="card"><h2>Bang đứng đầu Union</h2><div id="guilds"></div><div class="stat t" id="stat" style="margin-top:10px"></div></div>
+</div>
+</div>
+
+<script>
+var REL={enemy:"Enemy",sub:"Sub enemy",union:"Union",subu:"Sub union",farm:"SV farm",friend:"Friends"};
+var CL=["B","K","T","L","E","A"];
+var CN={B:"Bartz",K:"Kain",T:"Teon",L:"Leona",E:"Erica",A:"Aria"};
+var API="DAN_URL_WEB_APP_VAO_DAY",CLIENT_ID="DAN_CLIENT_ID_VAO_DAY.apps.googleusercontent.com";
+var S=[],G=[],H=[],off={},hit="",sel="",T={},USER="",TOKEN=sessionStorage.getItem("tk")||"";
+function rows(v){return v.split("\n").map(function(l){return l.split("|").map(function(c){return c.trim()})}).filter(function(r){return r.join("")})}
+function tb(h,rs){return'<div class="grid-s" style="margin-top:10px"><table class="pt"><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr>"+rs.map(function(r,i){var c=[i+1].concat(r);while(c.length<h.length)c.push("");return"<tr>"+c.slice(0,h.length).map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>"}
+function prev(){$("pv").innerHTML=tb(["#","Acc","Union","Bang"],rows($("ta").value))+tb(["#","Bang","Lv","Quân chủ","TV","Exp"],rows($("tg").value))}
+function topMatch(k){var r=[];if(!hit||!T[k])return r;[["acc","acc"],["gld","bang"]].forEach(function(p){rows(T[k][p[0]]||"").forEach(function(c,i){if(c.join(" ").toLowerCase().indexOf(hit)>-1)r.push(p[1]+" #"+(i+1)+": "+c.join(" · "))})});return r}
+function cnt(v){return v.split("\n").filter(function(l){return l.trim()}).length}
+function counts(){prev();var a=cnt($("ta").value),g=cnt($("tg").value);$("ca").textContent=a+" dòng";$("cg").textContent=g+" dòng"}
+function openEd(k){sel=k;var t=T[k]||{};$("ed").hidden=false;$("edt").textContent="Server "+CN[k.charAt(0)]+" "+k.slice(1)+" ("+k+")";$("ta").value=t.acc||"";$("tg").value=t.gld||"";counts();$("ed").scrollIntoView({block:"nearest"})}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function save(){}
+var RK={"Enemy":"enemy","Sub enemy":"sub","Union":"union","Sub union":"subu","SV farm":"farm","Friends":"friend"};
+function busy(b){document.body.style.cursor=b?"progress":""}
+function fail(e){if(e&&e.auth){TOKEN="";sessionStorage.removeItem("tk");showLogin("Phiên đăng nhập hết hạn, hãy đăng nhập lại.")}else say("Lỗi: "+(e&&e.message||e))}
+function api(a,p){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,action:a,payload:p||{}})}).then(function(r){return r.json()}).then(function(j){if(j.error==="auth")throw{auth:1};if(j.error)throw new Error(j.error);return j})}
+function onCred(r){TOKEN=r.credential;sessionStorage.setItem("tk",TOKEN);boot()}
+function showLogin(m){$("app").hidden=true;$("login").hidden=false;$("lm").textContent=m||"";if(window.google&&google.accounts){google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred});google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large"})}else setTimeout(function(){showLogin(m)},400)}
+function build(d){
+ S=d.map.map(function(r){return{id:r[0],name:r[1],c:r[2],s:+r[3],rel:RK[r[4]]||"farm",note:r[5]||""}});
+ var a={},g={};T={};
+ function by(src,o){src.slice().sort(function(x,y){return x[1]-y[1]}).forEach(function(r){(o[r[0]]=o[r[0]]||[]).push(r.slice(2).join(" | ").replace(/( \| )+$/,function(m){return m}))})}
+ by(d.acc,a);by(d.gld,g);
+ Object.keys(a).concat(Object.keys(g)).forEach(function(k){T[k]={acc:(a[k]||[]).join("\n"),gld:(g[k]||[]).join("\n")}});
+ G=d.union.map(function(r){return[r[0],r[1],r[2],r[3],RK[r[4]]||"union"]});
+ H=d.hist.map(function(r){return{name:r[2],nn:r[4],fc:r[3].charAt(0),fs:r[3].slice(1),tc:r[5].charAt(0),ts:r[5].slice(1),t:r[0],u:r[1]}});
+}
+function boot(){if(!TOKEN)return showLogin();busy(1);api("load").then(function(d){USER=d.user;build(d);$("login").hidden=true;$("app").hidden=false;$("who").textContent=USER;render();say("",1)}).catch(fail).then(function(){busy(0)})}
+function say(t,ok){var m=$("msg");m.className=ok?"ok":"err";m.textContent=t}
+function render(){
+ var h="<tr><th></th>"+CL.map(function(c){return"<th>"+CN[c]+"<small>"+c+"</small></th>"}).join("")+"</tr>";
+ for(var s=1;s<=10;s++){
+  h+='<tr><td class="n">'+s+"</td>"+CL.map(function(c){
+   var key=c+s,ch=S.filter(function(x){return x.c===c&&x.s===s}),tm=topMatch(key),nm=ch.some(function(x){return hit&&x.name.toLowerCase().indexOf(hit)>-1}),has=T[key]&&(T[key].acc||T[key].gld),mk=has?'<span class="mk" title="Top acc / Top bang"><b>'+rows(T[key].acc||"").length+'</b><b>'+rows(T[key].gld||"").length+'</b></span>':"";return'<td class="cell'+(hit&&tm.length&&!nm?" hitcell":"")+'" data-k="'+key+'">'+ch.map(function(x,ix){
+    var m=hit&&x.name.toLowerCase().indexOf(hit)>-1;var cls="chip r-"+x.rel+(hit?(m?" hit":(tm.length?"":" dim")):(off[x.rel]?" dim":""));
+    
+    return'<span class="'+cls+'" data-id="'+x.id+'" title="'+esc(REL[x.rel])+'">'+esc(x.name)+(x.note?"<i>"+esc(x.note)+"</i>":"")+(ix===0?mk:"")+"</span>"}).join("")+(hit&&tm.length?'<div class="tm">'+tm.map(esc).join("<br>")+"</div>":"")+"</td>"}).join("")+"</tr>"}
+ $("tbl").innerHTML=h;
+ $("hist").innerHTML=H.length?H.slice().reverse().map(function(e){return"<li><b>"+esc(e.name)+(e.nn&&e.nn!==e.name?" → "+esc(e.nn):"")+"</b> <span class='arrow'>"+e.fc+e.fs+" → "+e.tc+e.ts+"</span><br><span class='t'>"+esc(e.t)+" · "+esc(e.u||"")+"</span></li>"}).join(""):"<li class='t'>Chưa có lần chuyển nào.</li>";
+ $("guilds").innerHTML=G.map(function(g){return'<div class="gl r-'+g[4]+'"><span>'+g[0]+" · Lv "+g[1]+"</span><span>"+g[2]+" · "+g[3]+"</span></div>"}).join("");
+ var st=Object.keys(REL).map(function(k){var l=S.filter(function(x){return x.rel===k}),u={};l.forEach(function(x){u[x.c+x.s]=1});var sv=Object.keys(u).length;return"<span><b>"+sv+"</b> "+REL[k]+(l.length>sv?" ("+l.length+" bang)":"")+"</span>"});
+ $("stat").innerHTML=st.join(" · ");
+ $("legend").innerHTML=Object.keys(REL).map(function(k){return'<span class="lg'+(off[k]?" off":"")+'" data-k="'+k+'"><span class="dot r-'+k+'"></span>'+REL[k]+"</span>"}).join("");
+}
+function run(){
+ var raw=$("cmd").value.trim();if(!raw)return;
+ var p=raw.split(">");if(p.length!==2)return say("Cú pháp: Tên > k5 (hoặc Tên b9 > k5 nếu trùng tên).");
+ var left=p[0].trim(),m=/^(.*\S)\s+([a-z])(\d{1,2})$/i.exec(left),name=left,fc=null,fs=null;
+ if(m){name=m[1];fc=m[2].toUpperCase();fs=+m[3]}
+ var rr=p[1].split("="),nn=(rr[1]||"").trim(),t=/^([a-z])(\d{1,2})$/i.exec(rr[0].trim());
+ if(!t)return say("Đích phải là cụm + slot, ví dụ k5.");
+ var tc=t[1].toUpperCase(),ts=+t[2];
+ if(CL.indexOf(tc)<0||ts<1||ts>10)return say("Cụm chỉ có B, K, T, L, E, A và slot từ 1 đến 10.");
+ var f=S.filter(function(x){return x.name.toLowerCase()===name.toLowerCase()&&(!fc||(x.c===fc&&x.s===fs))});
+ if(!f.length)return say("Không thấy server “"+name+"”. Kiểm tra lại tên.");
+ if(f.length>1)return say("Có "+f.length+" server tên “"+name+"”: "+f.map(function(x){return x.c+x.s}).join(", ")+". Gõ thêm vị trí cũ, ví dụ: "+name+" "+f[0].c.toLowerCase()+f[0].s+" > "+tc.toLowerCase()+ts);
+ var x=f[0];
+ if(x.c===tc&&x.s===ts)return say("Server đã nằm ở "+tc+ts+" rồi.");
+ var fcc=x.c,fss=x.s;busy(1);api("move",{row:x.id,name:x.name,fc:fcc,fs:fss,tc:tc,ts:ts,newName:nn}).then(function(){H.push({name:x.name,nn:nn||x.name,fc:fcc,fs:fss,tc:tc,ts:ts,t:new Date().toLocaleString("vi-VN"),u:USER});x.c=tc;x.s=ts;if(nn)x.name=nn;render();$("cmd").value="";say("Đã chuyển "+x.name+" sang "+tc+ts+".",1)}).catch(fail).then(function(){busy(0)});
+}
+function undo(){
+ var e=H[H.length-1];if(!e)return say("Không còn gì để hoàn tác.");
+ var cur=e.nn||e.name,x=S.filter(function(y){return y.name===cur&&y.c===e.tc&&String(y.s)===String(e.ts)})[0];
+ if(!x)return say("Không tìm thấy bang này ở vị trí đó, bấm Tải lại dữ liệu.");
+ busy(1);api("move",{row:x.id,name:x.name,fc:e.tc,fs:e.ts,tc:e.fc,ts:e.fs,newName:cur!==e.name?e.name:""}).then(function(){H.pop();x.c=e.fc;x.s=+e.fs;x.name=e.name;render();say("Đã trả "+e.name+" về "+e.fc+e.fs+".",1)}).catch(fail).then(function(){busy(0)});
+}
+$("go").onclick=run;$("undo").onclick=undo;
+$("cmd").onkeydown=function(e){if(e.key==="Enter")run()};
+$("q").oninput=function(){hit=this.value.trim().toLowerCase();render()};
+$("legend").onclick=function(e){var k=e.target.closest("[data-k]");if(k){off[k.dataset.k]=!off[k.dataset.k];render()}};
+$("tbl").onclick=function(e){var c=e.target.closest("[data-k]");if(c)openEd(c.dataset.k)};
+$("ta").oninput=counts;$("tg").oninput=counts;
+$("cl").onclick=function(){$("ed").hidden=true};
+$("sv").onclick=function(){var a=$("ta").value.trim(),g=$("tg").value.trim(),k=sel;busy(1);api("saveTop",{server:k,acc:rows(a),gld:rows(g)}).then(function(){if(a||g)T[k]={acc:a,gld:g};else delete T[k];render();say("Đã lưu top của server "+k+".",1)}).catch(fail).then(function(){busy(0)})};
+$("rl").onclick=function(e){e.preventDefault();boot()};$("lo").onclick=function(e){e.preventDefault();TOKEN="";sessionStorage.removeItem("tk");showLogin()};
+boot();
+</script>
+</body>
+</html>
